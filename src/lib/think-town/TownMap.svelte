@@ -198,7 +198,9 @@
 			opacity: 0;
 		}
 	}
-	.label.cheer {
+	/* 추천 이름표(.now의 통통 튀기)보다 축하 반짝임이 이기게 */
+	.label.cheer,
+	.label.now.cheer {
 		animation: cheer 0.5s ease-in-out 4 alternate;
 	}
 	@keyframes cheer {
@@ -207,7 +209,8 @@
 			box-shadow: 0 0 0 6px #ffd84d, 0 5px 12px rgba(0, 0, 0, 0.2);
 		}
 	}
-	.label.below.cheer {
+	.label.below.cheer,
+	.label.below.now.cheer {
 		animation-name: cheer-below;
 	}
 	@keyframes cheer-below {

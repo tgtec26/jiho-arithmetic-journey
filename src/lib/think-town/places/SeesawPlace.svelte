@@ -1,5 +1,6 @@
 <!-- ⚖️ 시소 놀이터 무게 추론: 의자 인형을 시소에 둘 태워 재고, 답이 확정되면 시상대에 무거운 순서로 올린다 -->
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import Board from '../diorama/Board.svelte';
 	import Box3D from '../diorama/Box3D.svelte';
 	import Doll from '../diorama/Doll.svelte';
@@ -24,7 +25,7 @@
 	const bias = [...Array(n).keys()].sort(() => Math.random() - 0.5);
 	// svelte-ignore state_referenced_locally
 	const start = startSeesaw(n, puzzle.goal, bias);
-	let s = $state<Seesaw>(start);
+	let s = $state.raw<Seesaw>(start);
 	const slots = podiumSlots(start);
 	const STEP_H = [70, 54, 38, 22];
 	const steps =
@@ -49,9 +50,19 @@
 
 	const count = $derived(s.results.length);
 
+	// 화면을 떠나면 남은 타이머를 모두 끈다(떠난 뒤에 별을 주거나 소리 내지 않게)
+	const timers = new Set<ReturnType<typeof setTimeout>>();
+	const wait = (ms: number, fn: () => void) => {
+		const id = setTimeout(() => {
+			timers.delete(id);
+			fn();
+		}, ms);
+		timers.add(id);
+	};
+	onDestroy(() => timers.forEach(clearTimeout));
 	const later = (k: keyof typeof toks, ms: number, fn: () => void) => {
 		const t = ++toks[k];
-		setTimeout(() => t === toks[k] && fn(), ms);
+		wait(ms, () => t === toks[k] && fn());
 	};
 	const say = (text: string, ms = 1400) => {
 		tag = { text, key: Date.now() };
@@ -81,7 +92,7 @@
 			podium = [...podium, i];
 			if (podium.length === slots) {
 				busy = true;
-				setTimeout(judge, 450);
+				wait(450, judge);
 			}
 			return;
 		}
@@ -96,7 +107,7 @@
 		else seats = seats[0] === null ? [i, seats[1]] : [seats[0], i];
 		if (seats[0] !== null && seats[1] !== null) {
 			busy = true;
-			setTimeout(weighNow, 250);
+			wait(250, weighNow);
 		}
 	}
 
@@ -107,10 +118,10 @@
 		tilt = r.heavy === a ? -1 : 1;
 		if (r.repeat) say('이미 쟀어');
 		else fresh = s.results.length - 1;
-		setTimeout(() => {
+		wait(450, () => {
 			sound.play('stamp');
 			busy = false;
-		}, 450);
+		});
 	}
 
 	function judge() {
@@ -129,10 +140,10 @@
 			sound.play('error');
 			podShake += 1;
 		}
-		setTimeout(() => {
+		wait(700, () => {
 			podium = [];
 			busy = false;
-		}, 700);
+		});
 	}
 
 	function setMode(m: 'weigh' | 'podium') {

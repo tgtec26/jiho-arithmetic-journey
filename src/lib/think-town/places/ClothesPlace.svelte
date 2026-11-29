@@ -30,6 +30,7 @@
 	let fresh = $state(-1);
 	let dup = $state(-1);
 	let need = $state<Part[]>([]);
+	let needKey = $state(0); // 빠르게 다시 눌러도 깜빡임·흔들림이 처음부터 다시 나오게
 	let bubble = $state<{ text: string; key: number } | null>(null);
 	let glowCamera = $state(false);
 	let glowDone = $state(false);
@@ -62,6 +63,7 @@
 		const r = takePhoto(album, outfit, puzzle);
 		if (r.result === 'incomplete') {
 			sound.play('bump');
+			needKey += 1;
 			need = r.missing;
 			later('need', 900, () => (need = []));
 			return;
@@ -108,22 +110,26 @@
 </script>
 
 <div class="rack">
-	{#each COLUMNS as part}
-		<div class="col" class:need={need.includes(part)}>
-			{#each puzzle[part] ?? [] as color}
-				<button class="item" class:on={outfit[part] === color} onclick={() => pick(part, color)} aria-label="{part} {color}">
-					<svg viewBox={ICON[part].box}><path d={ICON[part].d} fill={OUTFIT_HEX[color]} stroke="rgba(0,0,0,.22)" stroke-width="3" stroke-linejoin="round" /></svg>
-				</button>
-			{/each}
-		</div>
-	{/each}
+	{#key needKey}
+		{#each COLUMNS as part}
+			<div class="col" class:need={need.includes(part)}>
+				{#each puzzle[part] ?? [] as color}
+					<button class="item" class:on={outfit[part] === color} onclick={() => pick(part, color)} aria-label="{part} {color}">
+						<svg viewBox={ICON[part].box}><path d={ICON[part].d} fill={OUTFIT_HEX[color]} stroke="rgba(0,0,0,.22)" stroke-width="3" stroke-linejoin="round" /></svg>
+					</button>
+				{/each}
+			</div>
+		{/each}
+	{/key}
 </div>
 
 <Board width={280} depth={200} cx={596} cy={468} tilt={50} turn={-12} zoom={1.3} ground="#f4dbe5" rim="#d9a7b8">
 	<div class="rug"></div>
-	<Doll x={140} y={110} height={250} cls="mannequin {need.length ? 'shake' : ''}">
-		<OutfitArt shirt={outfit.shirt} pants={outfit.pants} hat={parts.includes('hat') ? outfit.hat : null} />
-	</Doll>
+	{#key needKey}
+		<Doll x={140} y={110} height={250} cls="mannequin {need.length ? 'shake' : ''}">
+			<OutfitArt shirt={outfit.shirt} pants={outfit.pants} hat={parts.includes('hat') ? outfit.hat : null} />
+		</Doll>
+	{/key}
 </Board>
 {#key flash}
 	{#if flash}<div class="flash"></div>{/if}

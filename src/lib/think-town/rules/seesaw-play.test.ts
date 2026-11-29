@@ -78,4 +78,9 @@ describe('시소 놀이터', () => {
 		// 단계 5는 두 설정을 번갈아
 		expect(SEESAW_POOLS[4].slice(0, 2).map((p) => p.goal)).toEqual(['top', 'order']);
 	});
+	it('단계 5 다섯 마리 판은 장난감 자리 순서가 판마다 다름', () => {
+		const tops = SEESAW_POOLS[4].filter((p) => p.goal === 'top');
+		expect(tops.length).toBeGreaterThan(1);
+		expect(new Set(tops.map((p) => p.cast.join())).size).toBe(tops.length);
+	});
 });
