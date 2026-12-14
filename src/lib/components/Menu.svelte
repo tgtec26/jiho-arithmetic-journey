@@ -69,6 +69,18 @@
           </div>
         </div>
       </button>
+      {#if game.mode === 'itx'}
+        <a
+          href="https://seoul-line1-donggeuri.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="서울 지하철 3D 게임 (새 탭에서 열기)"
+          class="squircle group flex aspect-square w-full touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden bg-[#4D96FF] shadow-xl transition-transform duration-200 active:scale-90 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <span aria-hidden="true" class="text-5xl leading-none drop-shadow-md transition-transform duration-300 group-hover:scale-110 sm:text-7xl">🚇</span>
+          <span class="rounded-full bg-[#173570] px-2 py-0.5 text-xs font-black whitespace-nowrap text-white sm:text-sm">서울 지하철 3D</span>
+        </a>
+      {/if}
     {/each}
   </div>
 
