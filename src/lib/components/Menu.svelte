@@ -22,6 +22,11 @@
     { mode: 'think' as GameMode, icon: '🏘️' }
   ];
 
+  const travelGames = [
+    { name: '서울 지하철 3D', icon: '🚇', href: 'https://seoul-line1-donggeuri.vercel.app/' },
+    { name: '월드카', icon: '🚗', href: 'https://worldcar-nu.vercel.app/' }
+  ];
+
   let showHistory = $state(false);
   let showSuccess = $state(false);
   let lastSavedScore = $state(0);
@@ -70,16 +75,18 @@
         </div>
       </button>
       {#if game.mode === 'itx'}
-        <a
-          href="https://seoul-line1-donggeuri.vercel.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="서울 지하철 3D 게임 (새 탭에서 열기)"
-          class="squircle group flex aspect-square w-full touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden bg-[#4D96FF] shadow-xl transition-transform duration-200 active:scale-90 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          <span aria-hidden="true" class="text-5xl leading-none drop-shadow-md transition-transform duration-300 group-hover:scale-110 sm:text-7xl">🚇</span>
-          <span class="rounded-full bg-[#173570] px-2 py-0.5 text-xs font-black whitespace-nowrap text-white sm:text-sm">서울 지하철 3D</span>
-        </a>
+        {#each travelGames as travel}
+          <a
+            href={travel.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={travel.name + ' 게임 (새 탭에서 열기)'}
+            class="squircle group flex aspect-square w-full touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden bg-[#4D96FF] shadow-xl transition-transform duration-200 active:scale-90 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <span aria-hidden="true" class="text-5xl leading-none drop-shadow-md transition-transform duration-300 group-hover:scale-110 sm:text-7xl">{travel.icon}</span>
+            <span class="rounded-full bg-[#173570] px-2 py-0.5 text-xs font-black whitespace-nowrap text-white sm:text-sm">{travel.name}</span>
+          </a>
+        {/each}
       {/if}
     {/each}
   </div>
